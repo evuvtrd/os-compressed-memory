@@ -1,0 +1,1206 @@
+{
+  "generated_at_utc": "2026-11-21T09:30:23.124287+00:00",
+  "parameters": {
+    "page_size_bytes": 4096,
+    "corpus_pages_per_core_pattern": 400,
+    "mixed_corpus_pages": 1000,
+    "mixed_weights": {
+      "all_zero": 0.15,
+      "repeated_text": 0.35,
+      "structured_numeric": 0.3,
+      "high_entropy": 0.2
+    },
+    "ram_budget_mib": 64,
+    "ram_budget_bytes": 67108864,
+    "ram_budget_physical_pages": 16384,
+    "allocator_quantum_bytes": 64,
+    "metadata_overhead_bytes": 64,
+    "incompressible_bypass_threshold_bytes": 3584,
+    "throughput_unit": "decimal MB/s (1 MB = 1,000,000 bytes)"
+  },
+  "libraries_availability": {
+    "python_version": "3.14.10",
+    "zlib": {
+      "available": true,
+      "zlib_version": "1.3.1.zlib-ng",
+      "zlibng_version": "2.3.3"
+    },
+    "bz2": {
+      "available": true
+    },
+    "lzma": {
+      "available": true
+    },
+    "compression.zstd": {
+      "available": true,
+      "zstd_version": "1.5.7",
+      "source": "stdlib (PEP 784)"
+    },
+    "zstandard": {
+      "available": false
+    },
+    "lz4.block": {
+      "available": false
+    }
+  },
+  "libraries_tested": [
+    {
+      "id": "zstd_l1",
+      "label": "zstd (lvl 1)",
+      "role": "Fast OS-grade Zstandard",
+      "repeats": 15
+    },
+    {
+      "id": "zstd_l3",
+      "label": "zstd (lvl 3)",
+      "role": "Linux zram/zswap default",
+      "repeats": 15
+    },
+    {
+      "id": "zlib_l1",
+      "label": "zlib (lvl 1)",
+      "role": "Fast Deflate",
+      "repeats": 15
+    },
+    {
+      "id": "zlib_l6",
+      "label": "zlib (lvl 6)",
+      "role": "Default Deflate",
+      "repeats": 8
+    },
+    {
+      "id": "bz2",
+      "label": "bz2 (lvl 9)",
+      "role": "Burrows-Wheeler heavy",
+      "repeats": 2
+    },
+    {
+      "id": "lzma",
+      "label": "lzma (default)",
+      "role": "Extreme-ratio archive",
+      "repeats": 1
+    }
+  ],
+  "patterns": {
+    "all_zero": {
+      "label": "All-Zero Pages",
+      "short_label": "All-Zero",
+      "description": "4096 zero bytes (uninitialized/cleared anonymous pages)",
+      "shannon_entropy_bpb": 0.0
+    },
+    "repeated_text": {
+      "label": "Repeated Text",
+      "short_label": "Repeated Text",
+      "description": "Varied structured JSON log lines sliced to 4096 B",
+      "shannon_entropy_bpb": 4.774
+    },
+    "structured_numeric": {
+      "label": "Structured Numerical",
+      "short_label": "Structured Numeric",
+      "description": "128x 32B packed time-series sensor structs (4096 B)",
+      "shannon_entropy_bpb": 5.758
+    },
+    "high_entropy": {
+      "label": "High-Entropy Random",
+      "short_label": "High-Entropy",
+      "description": "Seeded SHA-256 stream simulating encrypted/compressed buffers",
+      "shannon_entropy_bpb": 8.0
+    },
+    "mixed_realistic": {
+      "label": "Mixed Realistic (15/35/30/20)",
+      "short_label": "Mixed Realistic",
+      "description": "1000-page mix: 15% zero, 35% text, 30% numeric, 20% random",
+      "shannon_entropy_bpb": 6.159
+    }
+  },
+  "benchmarks": {
+    "all_zero": {
+      "zstd_l1": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 19.0,
+        "min_compressed_bytes": 19,
+        "max_compressed_bytes": 19,
+        "compression_ratio": 215.579,
+        "space_savings_pct": 99.54,
+        "mean_comp_us": 1.906,
+        "mean_decomp_us": 0.571,
+        "comp_throughput_mbps": 2148.62,
+        "decomp_throughput_mbps": 7177.27,
+        "decomp_speedup_vs_comp": 3.34,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 128.0,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 524288,
+          "effective_ram_mib": 2048.0,
+          "capacity_multiplier": 32.0
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 128.0,
+          "logical_pages_retained": 524288,
+          "effective_ram_mib": 2048.0,
+          "capacity_multiplier": 32.0
+        }
+      },
+      "zstd_l3": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 19.0,
+        "min_compressed_bytes": 19,
+        "max_compressed_bytes": 19,
+        "compression_ratio": 215.579,
+        "space_savings_pct": 99.54,
+        "mean_comp_us": 2.094,
+        "mean_decomp_us": 0.569,
+        "comp_throughput_mbps": 1956.25,
+        "decomp_throughput_mbps": 7202.83,
+        "decomp_speedup_vs_comp": 3.68,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 128.0,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 524288,
+          "effective_ram_mib": 2048.0,
+          "capacity_multiplier": 32.0
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 128.0,
+          "logical_pages_retained": 524288,
+          "effective_ram_mib": 2048.0,
+          "capacity_multiplier": 32.0
+        }
+      },
+      "zlib_l1": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 48.0,
+        "min_compressed_bytes": 48,
+        "max_compressed_bytes": 48,
+        "compression_ratio": 85.333,
+        "space_savings_pct": 98.83,
+        "mean_comp_us": 2.057,
+        "mean_decomp_us": 0.276,
+        "comp_throughput_mbps": 1991.6,
+        "decomp_throughput_mbps": 14848.43,
+        "decomp_speedup_vs_comp": 7.46,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 128.0,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 524288,
+          "effective_ram_mib": 2048.0,
+          "capacity_multiplier": 32.0
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 128.0,
+          "logical_pages_retained": 524288,
+          "effective_ram_mib": 2048.0,
+          "capacity_multiplier": 32.0
+        }
+      },
+      "zlib_l6": {
+        "pages_tested": 400,
+        "repeats": 8,
+        "mean_compressed_bytes": 27.0,
+        "min_compressed_bytes": 27,
+        "max_compressed_bytes": 27,
+        "compression_ratio": 151.704,
+        "space_savings_pct": 99.34,
+        "mean_comp_us": 2.764,
+        "mean_decomp_us": 0.769,
+        "comp_throughput_mbps": 1481.79,
+        "decomp_throughput_mbps": 5327.14,
+        "decomp_speedup_vs_comp": 3.6,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 128.0,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 524288,
+          "effective_ram_mib": 2048.0,
+          "capacity_multiplier": 32.0
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 128.0,
+          "logical_pages_retained": 524288,
+          "effective_ram_mib": 2048.0,
+          "capacity_multiplier": 32.0
+        }
+      },
+      "bz2": {
+        "pages_tested": 400,
+        "repeats": 2,
+        "mean_compressed_bytes": 43.0,
+        "min_compressed_bytes": 43,
+        "max_compressed_bytes": 43,
+        "compression_ratio": 95.256,
+        "space_savings_pct": 98.95,
+        "mean_comp_us": 16.972,
+        "mean_decomp_us": 6.604,
+        "comp_throughput_mbps": 241.34,
+        "decomp_throughput_mbps": 620.27,
+        "decomp_speedup_vs_comp": 2.57,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 128.0,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 524288,
+          "effective_ram_mib": 2048.0,
+          "capacity_multiplier": 32.0
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 128.0,
+          "logical_pages_retained": 524288,
+          "effective_ram_mib": 2048.0,
+          "capacity_multiplier": 32.0
+        }
+      },
+      "lzma": {
+        "pages_tested": 400,
+        "repeats": 1,
+        "mean_compressed_bytes": 92.0,
+        "min_compressed_bytes": 92,
+        "max_compressed_bytes": 92,
+        "compression_ratio": 44.522,
+        "space_savings_pct": 97.75,
+        "mean_comp_us": 399.843,
+        "mean_decomp_us": 5.413,
+        "comp_throughput_mbps": 10.24,
+        "decomp_throughput_mbps": 756.76,
+        "decomp_speedup_vs_comp": 73.87,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 192.0,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 349525,
+          "effective_ram_mib": 1365.33,
+          "capacity_multiplier": 21.333
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 192.0,
+          "logical_pages_retained": 349525,
+          "effective_ram_mib": 1365.33,
+          "capacity_multiplier": 21.333
+        }
+      }
+    },
+    "repeated_text": {
+      "zstd_l1": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 817.87,
+        "min_compressed_bytes": 786,
+        "max_compressed_bytes": 842,
+        "compression_ratio": 5.008,
+        "space_savings_pct": 80.03,
+        "mean_comp_us": 7.654,
+        "mean_decomp_us": 3.178,
+        "comp_throughput_mbps": 535.11,
+        "decomp_throughput_mbps": 1288.93,
+        "decomp_speedup_vs_comp": 2.41,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 899.36,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 74618,
+          "effective_ram_mib": 291.48,
+          "capacity_multiplier": 4.554
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 899.36,
+          "logical_pages_retained": 74618,
+          "effective_ram_mib": 291.48,
+          "capacity_multiplier": 4.554
+        }
+      },
+      "zstd_l3": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 827.21,
+        "min_compressed_bytes": 803,
+        "max_compressed_bytes": 857,
+        "compression_ratio": 4.952,
+        "space_savings_pct": 79.8,
+        "mean_comp_us": 8.324,
+        "mean_decomp_us": 3.29,
+        "comp_throughput_mbps": 492.05,
+        "decomp_throughput_mbps": 1244.9,
+        "decomp_speedup_vs_comp": 2.53,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 915.68,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 73289,
+          "effective_ram_mib": 286.28,
+          "capacity_multiplier": 4.473
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 915.68,
+          "logical_pages_retained": 73289,
+          "effective_ram_mib": 286.28,
+          "capacity_multiplier": 4.473
+        }
+      },
+      "zlib_l1": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 1149.86,
+        "min_compressed_bytes": 1117,
+        "max_compressed_bytes": 1193,
+        "compression_ratio": 3.562,
+        "space_savings_pct": 71.93,
+        "mean_comp_us": 6.885,
+        "mean_decomp_us": 3.004,
+        "comp_throughput_mbps": 594.91,
+        "decomp_throughput_mbps": 1363.7,
+        "decomp_speedup_vs_comp": 2.29,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 1240.8,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 54085,
+          "effective_ram_mib": 211.27,
+          "capacity_multiplier": 3.301
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 1240.8,
+          "logical_pages_retained": 54085,
+          "effective_ram_mib": 211.27,
+          "capacity_multiplier": 3.301
+        }
+      },
+      "zlib_l6": {
+        "pages_tested": 400,
+        "repeats": 8,
+        "mean_compressed_bytes": 835.1,
+        "min_compressed_bytes": 817,
+        "max_compressed_bytes": 857,
+        "compression_ratio": 4.905,
+        "space_savings_pct": 79.61,
+        "mean_comp_us": 17.977,
+        "mean_decomp_us": 3.86,
+        "comp_throughput_mbps": 227.84,
+        "decomp_throughput_mbps": 1061.09,
+        "decomp_speedup_vs_comp": 4.66,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 936.0,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 71698,
+          "effective_ram_mib": 280.07,
+          "capacity_multiplier": 4.376
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 936.0,
+          "logical_pages_retained": 71698,
+          "effective_ram_mib": 280.07,
+          "capacity_multiplier": 4.376
+        }
+      },
+      "bz2": {
+        "pages_tested": 400,
+        "repeats": 2,
+        "mean_compressed_bytes": 831.18,
+        "min_compressed_bytes": 812,
+        "max_compressed_bytes": 860,
+        "compression_ratio": 4.928,
+        "space_savings_pct": 79.71,
+        "mean_comp_us": 242.078,
+        "mean_decomp_us": 50.48,
+        "comp_throughput_mbps": 16.92,
+        "decomp_throughput_mbps": 81.14,
+        "decomp_speedup_vs_comp": 4.8,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 923.36,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 72679,
+          "effective_ram_mib": 283.9,
+          "capacity_multiplier": 4.436
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 923.36,
+          "logical_pages_retained": 72679,
+          "effective_ram_mib": 283.9,
+          "capacity_multiplier": 4.436
+        }
+      },
+      "lzma": {
+        "pages_tested": 400,
+        "repeats": 1,
+        "mean_compressed_bytes": 797.02,
+        "min_compressed_bytes": 772,
+        "max_compressed_bytes": 820,
+        "compression_ratio": 5.139,
+        "space_savings_pct": 80.54,
+        "mean_comp_us": 773.392,
+        "mean_decomp_us": 18.258,
+        "comp_throughput_mbps": 5.3,
+        "decomp_throughput_mbps": 224.34,
+        "decomp_speedup_vs_comp": 42.36,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 896.0,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 74898,
+          "effective_ram_mib": 292.57,
+          "capacity_multiplier": 4.571
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 896.0,
+          "logical_pages_retained": 74898,
+          "effective_ram_mib": 292.57,
+          "capacity_multiplier": 4.571
+        }
+      }
+    },
+    "structured_numeric": {
+      "zstd_l1": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 1544.8,
+        "min_compressed_bytes": 1472,
+        "max_compressed_bytes": 1611,
+        "compression_ratio": 2.651,
+        "space_savings_pct": 62.29,
+        "mean_comp_us": 9.739,
+        "mean_decomp_us": 4.197,
+        "comp_throughput_mbps": 420.57,
+        "decomp_throughput_mbps": 975.91,
+        "decomp_speedup_vs_comp": 2.32,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 1633.76,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 41076,
+          "effective_ram_mib": 160.45,
+          "capacity_multiplier": 2.507
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 1633.76,
+          "logical_pages_retained": 41076,
+          "effective_ram_mib": 160.45,
+          "capacity_multiplier": 2.507
+        }
+      },
+      "zstd_l3": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 1731.83,
+        "min_compressed_bytes": 1691,
+        "max_compressed_bytes": 1783,
+        "compression_ratio": 2.365,
+        "space_savings_pct": 57.72,
+        "mean_comp_us": 13.517,
+        "mean_decomp_us": 5.376,
+        "comp_throughput_mbps": 303.03,
+        "decomp_throughput_mbps": 761.9,
+        "decomp_speedup_vs_comp": 2.51,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 1829.28,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 36686,
+          "effective_ram_mib": 143.3,
+          "capacity_multiplier": 2.239
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 1829.28,
+          "logical_pages_retained": 36686,
+          "effective_ram_mib": 143.3,
+          "capacity_multiplier": 2.239
+        }
+      },
+      "zlib_l1": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 2355.1,
+        "min_compressed_bytes": 2332,
+        "max_compressed_bytes": 2367,
+        "compression_ratio": 1.739,
+        "space_savings_pct": 42.5,
+        "mean_comp_us": 9.636,
+        "mean_decomp_us": 5.187,
+        "comp_throughput_mbps": 425.09,
+        "decomp_throughput_mbps": 789.65,
+        "decomp_speedup_vs_comp": 1.86,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 2432.0,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 27594,
+          "effective_ram_mib": 107.79,
+          "capacity_multiplier": 1.684
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 2432.0,
+          "logical_pages_retained": 27594,
+          "effective_ram_mib": 107.79,
+          "capacity_multiplier": 1.684
+        }
+      },
+      "zlib_l6": {
+        "pages_tested": 400,
+        "repeats": 8,
+        "mean_compressed_bytes": 1611.08,
+        "min_compressed_bytes": 1571,
+        "max_compressed_bytes": 1670,
+        "compression_ratio": 2.542,
+        "space_savings_pct": 60.67,
+        "mean_comp_us": 37.46,
+        "mean_decomp_us": 6.251,
+        "comp_throughput_mbps": 109.34,
+        "decomp_throughput_mbps": 655.21,
+        "decomp_speedup_vs_comp": 5.99,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 1712.0,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 39199,
+          "effective_ram_mib": 153.12,
+          "capacity_multiplier": 2.393
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 1712.0,
+          "logical_pages_retained": 39199,
+          "effective_ram_mib": 153.12,
+          "capacity_multiplier": 2.393
+        }
+      },
+      "bz2": {
+        "pages_tested": 400,
+        "repeats": 2,
+        "mean_compressed_bytes": 1495.71,
+        "min_compressed_bytes": 1439,
+        "max_compressed_bytes": 1606,
+        "compression_ratio": 2.739,
+        "space_savings_pct": 63.48,
+        "mean_comp_us": 359.65,
+        "mean_decomp_us": 66.996,
+        "comp_throughput_mbps": 11.39,
+        "decomp_throughput_mbps": 61.14,
+        "decomp_speedup_vs_comp": 5.37,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 1594.72,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 42082,
+          "effective_ram_mib": 164.38,
+          "capacity_multiplier": 2.568
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 1594.72,
+          "logical_pages_retained": 42082,
+          "effective_ram_mib": 164.38,
+          "capacity_multiplier": 2.568
+        }
+      },
+      "lzma": {
+        "pages_tested": 400,
+        "repeats": 1,
+        "mean_compressed_bytes": 1071.96,
+        "min_compressed_bytes": 988,
+        "max_compressed_bytes": 1244,
+        "compression_ratio": 3.821,
+        "space_savings_pct": 73.83,
+        "mean_comp_us": 713.492,
+        "mean_decomp_us": 26.17,
+        "comp_throughput_mbps": 5.74,
+        "decomp_throughput_mbps": 156.52,
+        "decomp_speedup_vs_comp": 27.26,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 1164.48,
+          "bypassed_fraction_pct": 0.0,
+          "logical_pages_retained": 57630,
+          "effective_ram_mib": 225.12,
+          "capacity_multiplier": 3.517
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 1164.48,
+          "logical_pages_retained": 57630,
+          "effective_ram_mib": 225.12,
+          "capacity_multiplier": 3.517
+        }
+      }
+    },
+    "high_entropy": {
+      "zstd_l1": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 4106.0,
+        "min_compressed_bytes": 4106,
+        "max_compressed_bytes": 4106,
+        "compression_ratio": 0.998,
+        "space_savings_pct": -0.24,
+        "mean_comp_us": 3.067,
+        "mean_decomp_us": 0.366,
+        "comp_throughput_mbps": 1335.42,
+        "decomp_throughput_mbps": 11179.2,
+        "decomp_speedup_vs_comp": 8.37,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 4096.0,
+          "bypassed_fraction_pct": 100.0,
+          "logical_pages_retained": 16384,
+          "effective_ram_mib": 64.0,
+          "capacity_multiplier": 1.0
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 4224.0,
+          "logical_pages_retained": 15888,
+          "effective_ram_mib": 62.06,
+          "capacity_multiplier": 0.97
+        }
+      },
+      "zstd_l3": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 4106.0,
+        "min_compressed_bytes": 4106,
+        "max_compressed_bytes": 4106,
+        "compression_ratio": 0.998,
+        "space_savings_pct": -0.24,
+        "mean_comp_us": 3.833,
+        "mean_decomp_us": 0.365,
+        "comp_throughput_mbps": 1068.56,
+        "decomp_throughput_mbps": 11228.73,
+        "decomp_speedup_vs_comp": 10.51,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 4096.0,
+          "bypassed_fraction_pct": 100.0,
+          "logical_pages_retained": 16384,
+          "effective_ram_mib": 64.0,
+          "capacity_multiplier": 1.0
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 4224.0,
+          "logical_pages_retained": 15888,
+          "effective_ram_mib": 62.06,
+          "capacity_multiplier": 0.97
+        }
+      },
+      "zlib_l1": {
+        "pages_tested": 400,
+        "repeats": 15,
+        "mean_compressed_bytes": 4327.6,
+        "min_compressed_bytes": 4316,
+        "max_compressed_bytes": 4342,
+        "compression_ratio": 0.946,
+        "space_savings_pct": -5.65,
+        "mean_comp_us": 10.508,
+        "mean_decomp_us": 8.798,
+        "comp_throughput_mbps": 389.8,
+        "decomp_throughput_mbps": 465.56,
+        "decomp_speedup_vs_comp": 1.19,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 4096.0,
+          "bypassed_fraction_pct": 100.0,
+          "logical_pages_retained": 16384,
+          "effective_ram_mib": 64.0,
+          "capacity_multiplier": 1.0
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 4416.0,
+          "logical_pages_retained": 15197,
+          "effective_ram_mib": 59.36,
+          "capacity_multiplier": 0.928
+        }
+      },
+      "zlib_l6": {
+        "pages_tested": 400,
+        "repeats": 8,
+        "mean_compressed_bytes": 4107.0,
+        "min_compressed_bytes": 4107,
+        "max_compressed_bytes": 4107,
+        "compression_ratio": 0.997,
+        "space_savings_pct": -0.27,
+        "mean_comp_us": 33.17,
+        "mean_decomp_us": 0.244,
+        "comp_throughput_mbps": 123.49,
+        "decomp_throughput_mbps": 16821.1,
+        "decomp_speedup_vs_comp": 136.22,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 4096.0,
+          "bypassed_fraction_pct": 100.0,
+          "logical_pages_retained": 16384,
+          "effective_ram_mib": 64.0,
+          "capacity_multiplier": 1.0
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 4224.0,
+          "logical_pages_retained": 15888,
+          "effective_ram_mib": 62.06,
+          "capacity_multiplier": 0.97
+        }
+      },
+      "bz2": {
+        "pages_tested": 400,
+        "repeats": 2,
+        "mean_compressed_bytes": 4581.74,
+        "min_compressed_bytes": 4542,
+        "max_compressed_bytes": 4625,
+        "compression_ratio": 0.894,
+        "space_savings_pct": -11.86,
+        "mean_comp_us": 575.49,
+        "mean_decomp_us": 134.23,
+        "comp_throughput_mbps": 7.12,
+        "decomp_throughput_mbps": 30.51,
+        "decomp_speedup_vs_comp": 4.29,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 4096.0,
+          "bypassed_fraction_pct": 100.0,
+          "logical_pages_retained": 16384,
+          "effective_ram_mib": 64.0,
+          "capacity_multiplier": 1.0
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 4675.36,
+          "logical_pages_retained": 14354,
+          "effective_ram_mib": 56.07,
+          "capacity_multiplier": 0.876
+        }
+      },
+      "lzma": {
+        "pages_tested": 400,
+        "repeats": 1,
+        "mean_compressed_bytes": 4156.0,
+        "min_compressed_bytes": 4156,
+        "max_compressed_bytes": 4156,
+        "compression_ratio": 0.986,
+        "space_savings_pct": -1.46,
+        "mean_comp_us": 580.589,
+        "mean_decomp_us": 0.983,
+        "comp_throughput_mbps": 7.05,
+        "decomp_throughput_mbps": 4168.2,
+        "decomp_speedup_vs_comp": 590.82,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 4096.0,
+          "bypassed_fraction_pct": 100.0,
+          "logical_pages_retained": 16384,
+          "effective_ram_mib": 64.0,
+          "capacity_multiplier": 1.0
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 4224.0,
+          "logical_pages_retained": 15888,
+          "effective_ram_mib": 62.06,
+          "capacity_multiplier": 0.97
+        }
+      }
+    },
+    "mixed_realistic": {
+      "zstd_l1": {
+        "pages_tested": 1000,
+        "repeats": 15,
+        "mean_compressed_bytes": 1571.13,
+        "min_compressed_bytes": 19,
+        "max_compressed_bytes": 4106,
+        "compression_ratio": 2.607,
+        "space_savings_pct": 61.64,
+        "mean_comp_us": 6.686,
+        "mean_decomp_us": 2.574,
+        "comp_throughput_mbps": 612.67,
+        "decomp_throughput_mbps": 1591.34,
+        "decomp_speedup_vs_comp": 2.6,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 1640.26,
+          "bypassed_fraction_pct": 20.0,
+          "logical_pages_retained": 40914,
+          "effective_ram_mib": 159.82,
+          "capacity_multiplier": 2.497
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 1665.86,
+          "logical_pages_retained": 40285,
+          "effective_ram_mib": 157.36,
+          "capacity_multiplier": 2.459
+        }
+      },
+      "zstd_l3": {
+        "pages_tested": 1000,
+        "repeats": 15,
+        "mean_compressed_bytes": 1632.16,
+        "min_compressed_bytes": 19,
+        "max_compressed_bytes": 4106,
+        "compression_ratio": 2.51,
+        "space_savings_pct": 60.15,
+        "mean_comp_us": 8.317,
+        "mean_decomp_us": 3.029,
+        "comp_throughput_mbps": 492.49,
+        "decomp_throughput_mbps": 1352.38,
+        "decomp_speedup_vs_comp": 2.75,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 1706.43,
+          "bypassed_fraction_pct": 20.0,
+          "logical_pages_retained": 39327,
+          "effective_ram_mib": 153.62,
+          "capacity_multiplier": 2.4
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 1732.03,
+          "logical_pages_retained": 38746,
+          "effective_ram_mib": 151.35,
+          "capacity_multiplier": 2.365
+        }
+      },
+      "zlib_l1": {
+        "pages_tested": 1000,
+        "repeats": 15,
+        "mean_compressed_bytes": 1981.78,
+        "min_compressed_bytes": 48,
+        "max_compressed_bytes": 4342,
+        "compression_ratio": 2.067,
+        "space_savings_pct": 51.62,
+        "mean_comp_us": 8.257,
+        "mean_decomp_us": 4.411,
+        "comp_throughput_mbps": 496.08,
+        "decomp_throughput_mbps": 928.53,
+        "decomp_speedup_vs_comp": 1.87,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 2001.98,
+          "bypassed_fraction_pct": 20.0,
+          "logical_pages_retained": 33521,
+          "effective_ram_mib": 130.94,
+          "capacity_multiplier": 2.046
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 2065.98,
+          "logical_pages_retained": 32483,
+          "effective_ram_mib": 126.89,
+          "capacity_multiplier": 1.983
+        }
+      },
+      "zlib_l6": {
+        "pages_tested": 1000,
+        "repeats": 8,
+        "mean_compressed_bytes": 1600.27,
+        "min_compressed_bytes": 27,
+        "max_compressed_bytes": 4107,
+        "compression_ratio": 2.56,
+        "space_savings_pct": 60.93,
+        "mean_comp_us": 26.774,
+        "mean_decomp_us": 3.483,
+        "comp_throughput_mbps": 152.98,
+        "decomp_throughput_mbps": 1175.85,
+        "decomp_speedup_vs_comp": 7.69,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 1678.46,
+          "bypassed_fraction_pct": 20.0,
+          "logical_pages_retained": 39982,
+          "effective_ram_mib": 156.18,
+          "capacity_multiplier": 2.44
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 1704.06,
+          "logical_pages_retained": 39382,
+          "effective_ram_mib": 153.83,
+          "capacity_multiplier": 2.404
+        }
+      },
+      "bz2": {
+        "pages_tested": 1000,
+        "repeats": 2,
+        "mean_compressed_bytes": 1661.75,
+        "min_compressed_bytes": 43,
+        "max_compressed_bytes": 4624,
+        "compression_ratio": 2.465,
+        "space_savings_pct": 59.43,
+        "mean_comp_us": 321.551,
+        "mean_decomp_us": 69.418,
+        "comp_throughput_mbps": 12.74,
+        "decomp_throughput_mbps": 59.0,
+        "decomp_speedup_vs_comp": 4.63,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 1639.55,
+          "bypassed_fraction_pct": 20.0,
+          "logical_pages_retained": 40931,
+          "effective_ram_mib": 159.89,
+          "capacity_multiplier": 2.498
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 1755.33,
+          "logical_pages_retained": 38232,
+          "effective_ram_mib": 149.34,
+          "capacity_multiplier": 2.333
+        }
+      },
+      "lzma": {
+        "pages_tested": 1000,
+        "repeats": 1,
+        "mean_compressed_bytes": 1445.56,
+        "min_compressed_bytes": 92,
+        "max_compressed_bytes": 4156,
+        "compression_ratio": 2.834,
+        "space_savings_pct": 64.71,
+        "mean_comp_us": 668.86,
+        "mean_decomp_us": 15.671,
+        "comp_throughput_mbps": 6.12,
+        "decomp_throughput_mbps": 261.37,
+        "decomp_speedup_vs_comp": 42.68,
+        "budget_model_with_bypass": {
+          "mean_slot_bytes": 1511.23,
+          "bypassed_fraction_pct": 20.0,
+          "logical_pages_retained": 44407,
+          "effective_ram_mib": 173.46,
+          "capacity_multiplier": 2.71
+        },
+        "budget_model_no_bypass": {
+          "mean_slot_bytes": 1536.83,
+          "logical_pages_retained": 43667,
+          "effective_ram_mib": 170.57,
+          "capacity_multiplier": 2.665
+        }
+      }
+    }
+  },
+  "mix_sensitivity_sweep": [
+    {
+      "compressible_pct": 0,
+      "high_entropy_pct": 100,
+      "algorithms": {
+        "zstd_l3": {
+          "mean_slot_bytes": 4096.0,
+          "logical_pages_retained": 16384,
+          "capacity_multiplier": 1.0,
+          "effective_ram_mib": 64.0,
+          "total_compress_cpu_ms": 62.8,
+          "cpu_ms_per_mib_gained": null
+        },
+        "zlib_l1": {
+          "mean_slot_bytes": 4096.0,
+          "logical_pages_retained": 16384,
+          "capacity_multiplier": 1.0,
+          "effective_ram_mib": 64.0,
+          "total_compress_cpu_ms": 172.16,
+          "cpu_ms_per_mib_gained": null
+        },
+        "zlib_l6": {
+          "mean_slot_bytes": 4096.0,
+          "logical_pages_retained": 16384,
+          "capacity_multiplier": 1.0,
+          "effective_ram_mib": 64.0,
+          "total_compress_cpu_ms": 543.46,
+          "cpu_ms_per_mib_gained": null
+        },
+        "lzma": {
+          "mean_slot_bytes": 4096.0,
+          "logical_pages_retained": 16384,
+          "capacity_multiplier": 1.0,
+          "effective_ram_mib": 64.0,
+          "total_compress_cpu_ms": 9512.37,
+          "cpu_ms_per_mib_gained": null
+        }
+      }
+    },
+    {
+      "compressible_pct": 25,
+      "high_entropy_pct": 75,
+      "algorithms": {
+        "zstd_l3": {
+          "mean_slot_bytes": 3415.12,
+          "logical_pages_retained": 19651,
+          "capacity_multiplier": 1.199,
+          "effective_ram_mib": 76.76,
+          "total_compress_cpu_ms": 110.14,
+          "cpu_ms_per_mib_gained": 8.632
+        },
+        "zlib_l1": {
+          "mean_slot_bytes": 3531.1,
+          "logical_pages_retained": 19005,
+          "capacity_multiplier": 1.16,
+          "effective_ram_mib": 74.24,
+          "total_compress_cpu_ms": 189.03,
+          "cpu_ms_per_mib_gained": 18.462
+        },
+        "zlib_l6": {
+          "mean_slot_bytes": 3403.0,
+          "logical_pages_retained": 19721,
+          "capacity_multiplier": 1.204,
+          "effective_ram_mib": 77.03,
+          "total_compress_cpu_ms": 627.25,
+          "cpu_ms_per_mib_gained": 48.127
+        },
+        "lzma": {
+          "mean_slot_bytes": 3329.56,
+          "logical_pages_retained": 20155,
+          "capacity_multiplier": 1.23,
+          "effective_ram_mib": 78.73,
+          "total_compress_cpu_ms": 12522.64,
+          "cpu_ms_per_mib_gained": 850.011
+        }
+      }
+    },
+    {
+      "compressible_pct": 50,
+      "high_entropy_pct": 50,
+      "algorithms": {
+        "zstd_l3": {
+          "mean_slot_bytes": 2734.24,
+          "logical_pages_retained": 24544,
+          "capacity_multiplier": 1.498,
+          "effective_ram_mib": 95.87,
+          "total_compress_cpu_ms": 181.05,
+          "cpu_ms_per_mib_gained": 5.68
+        },
+        "zlib_l1": {
+          "mean_slot_bytes": 2966.2,
+          "logical_pages_retained": 22625,
+          "capacity_multiplier": 1.381,
+          "effective_ram_mib": 88.38,
+          "total_compress_cpu_ms": 212.31,
+          "cpu_ms_per_mib_gained": 8.71
+        },
+        "zlib_l6": {
+          "mean_slot_bytes": 2710.0,
+          "logical_pages_retained": 24763,
+          "capacity_multiplier": 1.511,
+          "effective_ram_mib": 96.73,
+          "total_compress_cpu_ms": 753.9,
+          "cpu_ms_per_mib_gained": 23.033
+        },
+        "lzma": {
+          "mean_slot_bytes": 2563.12,
+          "logical_pages_retained": 26182,
+          "capacity_multiplier": 1.598,
+          "effective_ram_mib": 102.28,
+          "total_compress_cpu_ms": 17333.21,
+          "cpu_ms_per_mib_gained": 452.856
+        }
+      }
+    },
+    {
+      "compressible_pct": 75,
+      "high_entropy_pct": 25,
+      "algorithms": {
+        "zstd_l3": {
+          "mean_slot_bytes": 2053.36,
+          "logical_pages_retained": 32682,
+          "capacity_multiplier": 1.995,
+          "effective_ram_mib": 127.67,
+          "total_compress_cpu_ms": 299.0,
+          "cpu_ms_per_mib_gained": 4.696
+        },
+        "zlib_l1": {
+          "mean_slot_bytes": 2401.3,
+          "logical_pages_retained": 27947,
+          "capacity_multiplier": 1.706,
+          "effective_ram_mib": 109.17,
+          "total_compress_cpu_ms": 246.56,
+          "cpu_ms_per_mib_gained": 5.459
+        },
+        "zlib_l6": {
+          "mean_slot_bytes": 2017.0,
+          "logical_pages_retained": 33272,
+          "capacity_multiplier": 2.031,
+          "effective_ram_mib": 129.97,
+          "total_compress_cpu_ms": 967.58,
+          "cpu_ms_per_mib_gained": 14.668
+        },
+        "lzma": {
+          "mean_slot_bytes": 1796.68,
+          "logical_pages_retained": 37352,
+          "capacity_multiplier": 2.28,
+          "effective_ram_mib": 145.9,
+          "total_compress_cpu_ms": 26248.04,
+          "cpu_ms_per_mib_gained": 320.471
+        }
+      }
+    },
+    {
+      "compressible_pct": 100,
+      "high_entropy_pct": 0,
+      "algorithms": {
+        "zstd_l3": {
+          "mean_slot_bytes": 1372.48,
+          "logical_pages_retained": 48896,
+          "capacity_multiplier": 2.984,
+          "effective_ram_mib": 191.0,
+          "total_compress_cpu_ms": 533.97,
+          "cpu_ms_per_mib_gained": 4.204
+        },
+        "zlib_l1": {
+          "mean_slot_bytes": 1836.4,
+          "logical_pages_retained": 36544,
+          "capacity_multiplier": 2.23,
+          "effective_ram_mib": 142.75,
+          "total_compress_cpu_ms": 301.87,
+          "cpu_ms_per_mib_gained": 3.833
+        },
+        "zlib_l6": {
+          "mean_slot_bytes": 1324.0,
+          "logical_pages_retained": 50686,
+          "capacity_multiplier": 3.094,
+          "effective_ram_mib": 197.99,
+          "total_compress_cpu_ms": 1404.95,
+          "cpu_ms_per_mib_gained": 10.485
+        },
+        "lzma": {
+          "mean_slot_bytes": 1030.24,
+          "logical_pages_retained": 65139,
+          "capacity_multiplier": 3.976,
+          "effective_ram_mib": 254.45,
+          "total_compress_cpu_ms": 48427.11,
+          "cpu_ms_per_mib_gained": 254.278
+        }
+      }
+    }
+  ],
+  "host_inspection": {
+    "read_only": true,
+    "hostname": "cachyos-x8664",
+    "kernel_release": "7.3.4-1-cachyos",
+    "kernel_version": "#1 SMP PREEMPT_DYNAMIC Fri, 13 Nov 2026 19:45:18 +0000",
+    "machine": "x86_64",
+    "proc_swaps_raw": [
+      "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority",
+      "/dev/zram0                              partition\t32280572\t560\t\t100"
+    ],
+    "proc_swaps": [
+      {
+        "filename": "/dev/zram0",
+        "type": "partition",
+        "size_kib": 32280572,
+        "used_kib": 560,
+        "priority": 100
+      }
+    ],
+    "proc_meminfo": {
+      "MemTotal_kib": 32281424,
+      "MemFree_kib": 9598592,
+      "MemAvailable_kib": 25698028,
+      "Buffers_kib": 6948,
+      "Cached_kib": 15466088,
+      "SwapCached_kib": 0,
+      "SwapTotal_kib": 32280572,
+      "SwapFree_kib": 32280012,
+      "Zswap_kib": 0,
+      "Zswapped_kib": 0
+    },
+    "proc_meminfo_raw": [
+      "MemTotal:       32281424 kB",
+      "MemFree:         9598592 kB",
+      "MemAvailable:   25698028 kB",
+      "Buffers:            6948 kB",
+      "Cached:         15466088 kB",
+      "SwapCached:            0 kB",
+      "SwapTotal:      32280572 kB",
+      "SwapFree:       32280012 kB",
+      "Zswap:                 0 kB",
+      "Zswapped:              0 kB"
+    ],
+    "zram_devices": [
+      {
+        "device": "zram0",
+        "path": "/sys/block/zram0",
+        "disksize": "33055309824",
+        "comp_algorithm": "lzo-rle lzo lz4 lz4hc [zstd] deflate 842",
+        "mm_stat": "577536   125133  1007616        0  1323008        0        0        0        0",
+        "backing_dev": "none",
+        "initstate": "1",
+        "io_stat": "0        0 0  8073404",
+        "mm_stat_parsed": {
+          "orig_data_size_bytes": 577536,
+          "compr_data_size_bytes": 125133,
+          "mem_used_total_bytes": 1007616,
+          "mem_limit_bytes": 0,
+          "mem_used_max_bytes": 1323008,
+          "same_pages": 0,
+          "pages_compacted": 0,
+          "huge_pages": 0,
+          "huge_pages_since": 0,
+          "payload_compression_ratio": 4.62,
+          "effective_compression_ratio": 0.57
+        }
+      }
+    ],
+    "zswap_parameters": {
+      "accept_threshold_percent": "90",
+      "compressor": "zstd",
+      "enabled": "N",
+      "max_pool_percent": "20",
+      "shrinker_enabled": "Y"
+    }
+  }
+}

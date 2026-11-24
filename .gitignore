@@ -1,0 +1,11 @@
+# Python virtual environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# OS / editor metadata
+.DS_Store
+Thumbs.db
+*.swp
+*~

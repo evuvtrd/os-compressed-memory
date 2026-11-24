@@ -1,0 +1,31 @@
+{
+  "captured_utc": "2026-11-18T07:59:04Z",
+  "access": "read-only; no configuration changed",
+  "kernel": "Linux 7.3.4-1-cachyos x86_64",
+  "zram0": {
+    "disksize_bytes": 33055309824,
+    "comp_algorithm": "zstd",
+    "available_algorithms": ["lzo-rle", "lzo", "lz4", "lz4hc", "zstd", "deflate", "842"],
+    "mm_stat": {
+      "orig_data_size_bytes": 2756608,
+      "compr_data_size_bytes": 627425,
+      "mem_used_total_bytes": 1626112,
+      "mem_limit_bytes": 0,
+      "mem_used_max_bytes": 1626112,
+      "same_pages": 0,
+      "pages_compacted": 0,
+      "huge_pages": 0,
+      "huge_pages_since": 0
+    },
+    "proc_swaps_size_kib": 32280572,
+    "proc_swaps_used_kib": 2688,
+    "proc_swaps_priority": 100
+  },
+  "zswap": {
+    "enabled": false,
+    "compressor": "zstd",
+    "max_pool_percent": 20,
+    "accept_threshold_percent": 90,
+    "shrinker_enabled": true
+  }
+}

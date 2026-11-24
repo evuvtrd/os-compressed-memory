@@ -1,0 +1,10 @@
+%%{init: {"themeVariables": {"fontSize": "20px", "edgeLabelBackground": "#f8fafc"}}}%%
+flowchart LR
+  A["Swap-out page"] --> Q{"zswap<br/>accepts?"}
+  Q -- yes --> P[("Compressed pool<br/>in RAM")]
+  Q -- "no / incompressible" --> S["Backing swap<br/>SSD or HDD"]
+  P -- "pool full: LRU eviction" --> S
+  classDef n fill:#eef2ff,stroke:#2563eb,color:#0f2a44,font-size:20px;
+  classDef r fill:#e6f6f4,stroke:#0d9488,color:#0f2a44,font-size:20px;
+  classDef d fill:#fff7ed,stroke:#f59e0b,color:#0f2a44,font-size:20px;
+  class A,Q n; class P r; class S d;

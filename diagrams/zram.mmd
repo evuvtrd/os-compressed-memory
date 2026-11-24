@@ -1,0 +1,7 @@
+%%{init: {"themeVariables": {"fontSize": "20px", "edgeLabelBackground": "#f8fafc"}}}%%
+flowchart LR
+  A["Cold anonymous page"] --> B["Swap subsystem"] --> C["/dev/zram0<br/>block device"] --> D[("Compressed object<br/>in RAM")]
+  D -. "page fault:<br/>decompress" .-> A
+  classDef n fill:#eef2ff,stroke:#2563eb,color:#0f2a44,font-size:20px;
+  classDef r fill:#e6f6f4,stroke:#0d9488,color:#0f2a44,font-size:20px;
+  class A,B,C n; class D r;
