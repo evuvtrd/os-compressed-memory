@@ -12,10 +12,12 @@ Operating Systems theory + reproducible practical investigation of 4 KiB page co
 | `data/sim_results.json` | Recorded benchmark & host telemetry dataset used in the slides |
 | `data/host_snapshot_2026-11-18.json` | Earlier read-only `/sys/block/zram0/mm_stat` host snapshot |
 | `make_charts.py` | Matplotlib script generating all 6 presentation charts in `charts/` |
+| `compression_gui.py` | Interactive PySide6 desktop GUI for custom-size compression testing, pool modeling & live telemetry |
 | `charts/` | Pre-rendered 200 DPI chart PNGs |
 | `diagrams/` | Mermaid sources (`zram.mmd`, `zswap.mmd`) and pre-rendered PNGs |
 | `reproduce.sh` | One-command cross-distro reproduction script |
-| `requirements.txt` | Python dependencies (`matplotlib`, plus `zstandard` on Python < 3.14) |
+| `requirements.txt` | Python dependencies for CLI/charts (`matplotlib`, plus `zstandard` on Python < 3.14) |
+| `requirements-gui.txt` | Optional GUI dependencies (`PySide6` + `requirements.txt`) |
 
 ---
 
@@ -62,6 +64,20 @@ python3 data/memory_compression_sim.py
 python3 make_charts.py
 npx -y @marp-team/marp-cli compressed_memory_merged.md --pdf --allow-local-files
 ```
+
+---
+
+## Interactive Desktop GUI (`compression_gui.py`)
+
+Test custom buffer sizes (bytes / KiB / MiB), page-by-page vs. single-block modes, synthetic mixes, local files, custom text, tunable compression levels, live RAM pool / bypass modeling, **4 live interactive charts** (*Size Breakdown*, *Fault-Path Race*, *CPU Cost*, *RAM Pool & Bypass* — exportable as 200 DPI PNGs individually or all at once), JSON/CSV export, Light/Dark themes, and read-only host `zram`/`zswap` telemetry:
+
+```bash
+# Inside your venv (or with system PySide6 + matplotlib already installed):
+pip install -r requirements-gui.txt
+python3 compression_gui.py
+```
+
+*(On Ubuntu 24.04, if Qt6 complains about a missing XCB cursor plugin, install `sudo apt install -y libxcb-cursor0`.)*
 
 ---
 
