@@ -41,6 +41,11 @@ style: |
   section.part h1 { color:#fff; font-size:56px; }
   section.part p { color:#cbd5e1; font-size:28px; }
   section.part .kicker { color:#fbbf24; }
+  section.closing { background:linear-gradient(135deg,#0b1f35 0%,#0f2a44 55%,#0d4a55 100%); color:#fff; justify-content:center; align-items:center; text-align:center; }
+  section.closing .kicker { color:#5eead4; margin-bottom:14px; }
+  section.closing h1 { color:#fff; font-size:74px; margin:0; letter-spacing:-0.01em; }
+  section.closing .bar { width:72px; height:4px; background:#5eead4; border-radius:2px; margin:24px auto; }
+  section.closing p { color:#cbd5e1; font-size:26px; margin:0; }
 ---
 
 <!-- _class: lead -->
@@ -200,7 +205,8 @@ $$
 N \approx \left\lfloor \frac{B}{\bar{c} + m} \right\rfloor
 $$
 
-<p style="font-size:21px">For a mixed pool, average the <strong>compressed bytes</strong>, not the ratios. B = RAM budget, c̄ = mean compressed size, m = per-page metadata/allocator cost.</p>
+<p style="font-size:21px;margin-bottom:6px">For a mixed pool, average the <strong>compressed bytes</strong>, not the ratios.</p>
+<p style="font-size:18px;color:#64748b;margin-top:0"><strong>S</strong> = original size · <strong>C</strong> = compressed size · <strong>B</strong> = RAM budget · <strong>c̄</strong> = mean compressed size · <strong>m</strong> = per-page metadata/allocator cost</p>
 
 ---
 
@@ -351,14 +357,21 @@ Synthetic 4 KiB pages · 6 compressor settings · a 64 MiB pool model · read-on
 
 <div class="kicker">Part II · Read-only host snapshots</div>
 
-# Real accounting reveals the overhead the model omits
+# Real zram accounting exposes hidden overhead
 
 | Snapshot (zram0, zstd) | Stored | Compressed | RAM used | Payload ratio | **Effective ratio** |
 |---|---|---|---|---|---|
-| 2026-11-18 | 2.63 MiB | 0.60 MiB | 1.55 MiB | 4.39× | **1.70×** |
-| 2026-11-21 | 0.55 MiB | 0.12 MiB | 0.96 MiB | 4.62× | **0.57×** |
+| Snapshot 1 (light load) | 2.63 MiB | 0.60 MiB | 1.55 MiB | 4.39× | **1.70×** |
+| Snapshot 2 (near-idle) | 0.55 MiB | 0.12 MiB | 0.96 MiB | 4.62× | **0.57×** |
 
-<div class="warn">On a near-idle system, fixed allocator and metadata cost dominates: in the second snapshot zram used <strong>more</strong> RAM than the data it stored. The payload ratio alone would be misleading.</div>
+<div class="cols2" style="margin-top:20px">
+<div class="card r"><h3>Why Snapshot 2 is &lt; 1×</h3>
+<code>zsmalloc</code> reserves whole slab pages per size class plus metadata. At 0.55 MiB stored, <strong>0.84 MiB of fixed overhead</strong> dwarfs the 0.12 MiB compressed payload — using <em>more</em> RAM than raw data.
+</div>
+<div class="card t"><h3>Takeaway for measurement</h3>
+Payload ratio alone (4.62×) is misleading — always measure <code>mem_used_total</code>. This fixed overhead dominates near idle, then amortizes as real memory pressure fills the pool.
+</div>
+</div>
 
 <div class="src">Sources: /sys/block/zram0/mm_stat (orig_data_size, compr_data_size, mem_used_total). zswap present but disabled (enabled=N). No settings changed.</div>
 
@@ -407,32 +420,7 @@ Synthetic 4 KiB pages · 6 compressor settings · a 64 MiB pool model · read-on
 
 ---
 
-<div class="kicker">References · Reproducibility</div>
+<!-- _class: closing -->
+<!-- _paginate: false -->
 
-# Sources and artifacts
-
-<div class="cols2">
-<div style="font-size:21px">
-
-1. Linux kernel — *Concepts overview* (memory, reclaim)
-2. Linux kernel — *zram: compressed RAM-based block devices*
-3. Linux kernel — *zswap*
-4. Microsoft Learn — *Memory Compression in Windows 10 RTM*, `Get-MMAgent`
-5. Python docs — `compression.zstd`, `zlib`, `bz2`, `lzma`
-
-</div>
-<div style="font-size:20px">
-
-**Reproduce**
-
-```
-python3 data/memory_compression_sim.py
-python3 make_charts.py
-marp compressed_memory_merged.md --pdf \
-     --allow-local-files
-```
-
-Data: `data/sim_results.json`, `data/host_snapshot_2026-11-18.json`
-
-</div>
-</div>
+# Thank you
