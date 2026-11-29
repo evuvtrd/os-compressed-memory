@@ -1,2 +1,0 @@
-matplotlib>=3.6
-zstandard>=0.21; python_version < "3.14"
